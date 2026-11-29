@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { gsap } from '../../animation/gsap';
+import { gsap, ScrollTrigger } from '../../animation/gsap';
 import { useGSAP } from '../../animation/useGsap';
 import { fragrances, formatPrice } from '../../content/fragrances';
 import { bottlePose } from '../hero/bottlePose';
