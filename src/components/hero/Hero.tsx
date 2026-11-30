@@ -18,8 +18,23 @@ export function Hero() {
     if (reduced) gsap.set(['.hero-light', '.hero-copy > *', '.hero-nav'], { clearProps: 'all' });
     const moveBottle = gsap.quickTo(bottlePose, 'x', { duration: 0.7, ease: 'power2.out' });
     const scaleBottle = gsap.quickTo(bottlePose, 'scale', { duration: 0.7, ease: 'power2.out' });
-    const trigger = ScrollTrigger.create({ trigger: root.current, start: 'top top', end: 'bottom top', scrub: reduced ? false : 1.2,
-      onUpdate: ({ progress }) => { scaleBottle(1 + progress * 0.13); moveBottle(0.28 + progress * 0.15); gsap.set('.hero-copy', { autoAlpha: 1 - progress * 1.4 }); },
+    const trigger = ScrollTrigger.create({
+      trigger: root.current,
+      start: 'top top',
+      end: 'bottom top',
+      scrub: reduced ? false : 1.2,
+      onUpdate: ({ progress, isActive }) => {
+        if (progress > 0.005 && intro.isActive()) intro.progress(1);
+        if (!intro.isActive() && (isActive || progress === 0)) {
+          scaleBottle(1 + progress * 0.13);
+          moveBottle(0.28 + progress * 0.15);
+        }
+        gsap.set('.hero-copy', { autoAlpha: Math.max(0, 1 - progress * 1.4) });
+      },
+      onLeave: () => {
+        moveBottle.tween.kill();
+        scaleBottle.tween.kill();
+      },
     });
     return () => { intro.kill(); trigger.kill(); };
   }, { scope: root });

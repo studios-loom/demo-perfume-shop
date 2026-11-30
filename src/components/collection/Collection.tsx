@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react';
-import { gsap, ScrollTrigger } from '../../animation/gsap';
+import { gsap } from '../../animation/gsap';
 import { useGSAP } from '../../animation/useGsap';
 import { fragrances, formatPrice } from '../../content/fragrances';
-import { bottlePose } from '../hero/bottlePose';
 import { useBag, useEdition } from '../../app/BagContext';
+import { CollectionBottles } from './CollectionBottles';
 
 export function Collection() {
   const root = useRef<HTMLElement>(null);
@@ -16,23 +16,39 @@ export function Collection() {
   const item = fragrances[active];
   useGSAP(() => {
     gsap.from('.collection-heading, .collection-stage, .collection-copy', { autoAlpha: 0, y: 24, duration: .9, stagger: .13, ease: 'power3.out', scrollTrigger: { trigger: root.current, start: 'top 75%' } });
-    const mobile = window.matchMedia('(max-width: 800px)').matches;
-    gsap.fromTo(bottlePose, { x: bottlePose.x }, { x: mobile ? 0 : -0.92, y: mobile ? 0.18 : 0, scale: mobile ? 0.78 : 0.88, duration: 1, scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'top top', scrub: 1.3 } });
-    ScrollTrigger.create({ trigger: root.current, start: 'top 70%', onEnter: () => gsap.to('.persistent-bottle-stage', { autoAlpha: 0, duration: 0.45 }), onLeaveBack: () => gsap.to('.persistent-bottle-stage', { autoAlpha: 1, duration: 0.45 }) });
   }, { scope: root });
   const select = (index: number) => {
     if (index === active) return;
     gsap.to('.collection-details', { autoAlpha: 0, y: 10, duration: .18, onComplete: () => { edition.setEdition(fragrances[index].id); gsap.fromTo('.collection-details', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: .45, ease: 'power2.out' }); } });
-    gsap.to(bottlePose, { rotation: bottlePose.rotation + Math.PI * 2, duration: 1.3, ease: 'power2.inOut' });
   };
   return <section id="collection" ref={root} className="collection-section">
     <header className="collection-heading"><p className="collection-kicker">THE COLLECTION</p><h2>THREE SIGNATURES<br />OF PRESENCE.</h2></header>
-    <div className="collection-layout"><div className="collection-stage" style={{ '--edition-glow': item.accent } as React.CSSProperties}><div className="collection-halo" /><span className="collection-edition-mark">ÉLIXIR · {item.number}</span></div>
-      <div className="collection-copy"><nav className="edition-tabs" aria-label="Choose a fragrance">{fragrances.map((fragrance, i) => <button key={fragrance.id} aria-pressed={active === i} className={active === i ? 'is-active' : ''} onClick={() => select(i)}>{fragrance.number} / {fragrance.name}</button>)}</nav>
-        <div className="collection-details" aria-live="polite"><p className="collection-kicker">{item.character}</p><h3>{item.name}</h3><p className="edition-format">{item.concentration}<span>{formatPrice(item.price)}</span></p><p className="edition-poem">{item.description.split('\n').map(line => <span key={line}>{line}<br /></span>)}</p>
+    <div className="collection-layout">
+      <div className="collection-stage" style={{ '--edition-glow': item.accent } as React.CSSProperties}>
+        <div className="collection-halo" />
+        <CollectionBottles active={active} onSelect={select} />
+        <span className="collection-edition-mark">ÉLIXIR · {item.number} / {item.name}</span>
+      </div>
+      <div className="collection-copy">
+        <nav className="edition-tabs" aria-label="Choose a fragrance">{fragrances.map((fragrance, i) => <button key={fragrance.id} aria-pressed={active === i} className={active === i ? 'is-active' : ''} onClick={() => select(i)}>{fragrance.number} / {fragrance.name}</button>)}</nav>
+        <div className="collection-details" aria-live="polite">
+          <div className="collection-meta">
+            <p className="collection-kicker">{item.character}</p>
+            <h3>{item.name}</h3>
+            <p className="edition-format"><span>{item.concentration}</span><strong>{formatPrice(item.price)}</strong></p>
+          </div>
+          <p className="edition-poem">{item.description.split('\n').map(line => <span key={line}>{line}<br /></span>)}</p>
           <div className="note-pyramid">{Object.entries(item.notes).map(([layer, notes]) => <div className="note-row" key={layer}><span>{layer.toUpperCase()}</span><p>{notes}</p></div>)}</div>
-          <label className="monogram-field">COMPLIMENTARY ATELIER ENGRAVING<input aria-label="Three character bottle monogram" maxLength={3} value={monogram} onChange={(event) => setMonogram(event.target.value.toUpperCase().replace(/[^A-Z0-9.&]/g, '').slice(0, 3))} placeholder="OPTIONAL · 3 CHARACTERS" /><span>{monogram || 'E'}</span></label>
-          <div className="collection-actions"><button className="acquire-button" onClick={() => bag.add(item.id, monogram)}>ACQUIRE EDITION <span>↗</span></button><button className="notes-link" onClick={() => document.querySelector('.note-pyramid')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>DISCOVER NOTES</button></div>
+          <label className="monogram-field">
+            <span className="monogram-label">ATELIER ENGRAVING</span>
+            <span className="monogram-controls">
+              <input aria-label="Three character bottle monogram" maxLength={3} value={monogram} onChange={(event) => setMonogram(event.target.value.toUpperCase().replace(/[^A-Z0-9.&]/g, '').slice(0, 3))} placeholder="INITIALS (OPTIONAL)" />
+              <span className="monogram-seal" aria-hidden="true">{monogram || 'E'}</span>
+            </span>
+          </label>
+          <div className="collection-actions">
+            <button className="acquire-button" onClick={() => bag.add(item.id, monogram)}>ACQUIRE EDITION <span>↗</span></button>
+          </div>
           <button className="consult-link" onClick={() => { setAnswers([]); setConsult(true); }}>NOT SURE WHERE TO BEGIN? CONSULT THE ATELIER →</button>
         </div>
       </div>

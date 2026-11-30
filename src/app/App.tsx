@@ -22,10 +22,15 @@ export function App() {
   return (
     <BagProvider><SmoothScroll>
       <SiteShell>
-        <PersistentBottle />
         <main id="main-content" className="site-main" aria-label="ÉLIXIR experience">
-          <Hero />
-          <ProductReveal />
+          <div className="bottle-showcase">
+            <div className="bottle-showcase-backdrop" aria-hidden="true">
+              <div className="bottle-showcase-backdrop-sticky" />
+            </div>
+            <PersistentBottle />
+            <Hero />
+            <ProductReveal />
+          </div>
           <Collection />
           <OurStory />
           <IngredientsArchive />

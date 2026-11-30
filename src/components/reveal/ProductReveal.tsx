@@ -17,7 +17,11 @@ export function ProductReveal() {
     const tl = gsap.timeline({ scrollTrigger: { trigger: root.current, start: 'top top', end: '+=3600', scrub: reduce ? false : 1.35, pin: true, anticipatePin: 1 } });
     scenes.forEach((_scene, i) => {
       const panel = `.reveal-panel-${i}`;
-      tl.to(bottlePose, { scale: i === 1 ? 1.12 : i === 2 ? 0.98 : 0.88, rotation: i === 0 ? 0.16 : i === 1 ? 0.38 : i === 2 ? 0.72 : 0.04, x: i === 1 ? 0.24 : i === 2 ? 0.05 : 0.12, y: i === 2 ? 0.12 : 0, duration: 1 }, i);
+      if (i === 0) {
+        tl.fromTo(bottlePose, { scale: 1.13, rotation: 0, x: 0.43, y: 0 }, { scale: 0.88, rotation: 0.16, x: 0.12, y: 0, duration: 1, immediateRender: false }, i);
+      } else {
+        tl.to(bottlePose, { scale: i === 1 ? 1.12 : i === 2 ? 0.98 : 0.88, rotation: i === 1 ? 0.38 : i === 2 ? 0.72 : 0.04, x: i === 1 ? 0.24 : i === 2 ? 0.05 : 0.12, y: i === 2 ? 0.12 : 0, duration: 1 }, i);
+      }
       tl.to('.reveal-light', { opacity: i === 2 ? 0.95 : 0.5 + i * 0.12, duration: 0.7 }, i);
       if (i > 0) tl.to(`.reveal-panel-${i - 1}`, { autoAlpha: 0, y: -30, duration: 0.45 }, i - 0.15);
       tl.fromTo(panel, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.5 }, i + 0.15);
